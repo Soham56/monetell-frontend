@@ -1,26 +1,18 @@
-import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
+import { cn } from "@/lib/utils";
+import { Card, CardContent } from "@/components/ui/card";
+import { FieldDescription } from "@/components/ui/field";
+import { ThreeDMarquee } from "./ui/3d-marquee";
+import { SignIn, SignUp } from "@clerk/clerk-react";
 import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-  FieldSeparator,
-} from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
-import { ThreeDMarquee } from "./ui/3d-marquee"
-import { SignIn, SignUp } from "@clerk/clerk-react"
-import {
-  Tabs,
-  TabsContent,
-  TabsContents,
-  TabsList,
-  TabsTrigger,
-} from '@/components/animate-ui/components/animate/tabs';
+    Tabs,
+    TabsContent,
+    TabsContents,
+    TabsList,
+    TabsTrigger,
+} from "@/components/animate-ui/components/animate/tabs";
 
 const images = [
-  "https://assets.aceternity.com/cloudinary_bkp/3d-card.png",
+    "https://assets.aceternity.com/cloudinary_bkp/3d-card.png",
     "https://assets.aceternity.com/animated-modal.png",
     "https://assets.aceternity.com/animated-testimonials.webp",
     "https://assets.aceternity.com/cloudinary_bkp/Tooltip_luwy44.png",
@@ -51,40 +43,49 @@ const images = [
     "https://assets.aceternity.com/vortex.png",
     "https://assets.aceternity.com/wobble-card.png",
     "https://assets.aceternity.com/world-map.webp",
-]
+];
 
 export function SignupForm({
-  className,
-  ...props
+    className,
+    ...props
 }: React.ComponentProps<"div">) {
-  return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card className="overflow-hidden p-0">
-        <CardContent className="grid p-0 md:grid-cols-2 items-center">
-          <Tabs defaultValue={'signin'}>
-            <TabsList className="mx-auto">
-              <TabsTrigger value="signin">Sign In</TabsTrigger>
-              <TabsTrigger value="signup">Sign Up</TabsTrigger>
-            </TabsList>
-            <TabsContents>
-              <TabsContent value="signin">
-                <SignIn signUpUrl="/sign-in" fallback={'Loading...'} forceRedirectUrl={'/2fa-setup'} />
-              </TabsContent>
-              <TabsContent value="signup">
-                <SignUp signInUrl="/sign-in" fallback={'Loading...'} forceRedirectUrl={'/2fa-setup'} />
-              </TabsContent>
-            </TabsContents>
-          </Tabs>
-          
-          <div className="bg-muted relative hidden md:block">
-            <ThreeDMarquee images={images} />
-          </div>
-        </CardContent>
-      </Card>
-      <FieldDescription className="px-6 text-center">
-        By clicking continue, you agree to our <a href="#">Terms of Service</a>{" "}
-        and <a href="#">Privacy Policy</a>.
-      </FieldDescription>
-    </div>
-  )
+    return (
+        <div className={cn("flex flex-col gap-6", className)} {...props}>
+            <Card className="overflow-hidden p-0">
+                <CardContent className="grid p-0 md:grid-cols-2 items-center">
+                    <Tabs defaultValue={"signin"}>
+                        <TabsList className="mx-auto">
+                            <TabsTrigger value="signin">Sign In</TabsTrigger>
+                            <TabsTrigger value="signup">Sign Up</TabsTrigger>
+                        </TabsList>
+                        <TabsContents>
+                            <TabsContent value="signin">
+                                <SignIn
+                                    signUpUrl="/sign-in"
+                                    fallback={"Loading..."}
+                                    forceRedirectUrl={"/2fa-setup"}
+                                />
+                            </TabsContent>
+                            <TabsContent value="signup">
+                                <SignUp
+                                    signInUrl="/sign-in"
+                                    fallback={"Loading..."}
+                                    forceRedirectUrl={"/2fa-setup"}
+                                />
+                            </TabsContent>
+                        </TabsContents>
+                    </Tabs>
+
+                    <div className="bg-muted relative hidden md:block">
+                        <ThreeDMarquee images={images} />
+                    </div>
+                </CardContent>
+            </Card>
+            <FieldDescription className="px-6 text-center">
+                By clicking continue, you agree to our{" "}
+                <a href="#">Terms of Service</a> and{" "}
+                <a href="#">Privacy Policy</a>.
+            </FieldDescription>
+        </div>
+    );
 }

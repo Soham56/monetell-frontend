@@ -1,7 +1,5 @@
-import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import UploadFile from "@/components/file-upload-04";
 import { ModeToggle } from "./mode-toggle";
 

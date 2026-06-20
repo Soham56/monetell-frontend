@@ -20,8 +20,8 @@ import {
     type ChartConfig,
 } from "@/components/ui/chart";
 import { useLoaderData } from "react-router-dom";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { useState } from "react";
+// import { useIsMobile } from "@/hooks/use-mobile";
+// import { useState } from "react";
 
 export const description = "A multiple bar chart";
 
@@ -40,9 +40,9 @@ export function ChartBarMultiple() {
     const { chartDetails } = useLoaderData<{
         chartDetails: { chartData: any[] };
     }>();
-    const isMobile = useIsMobile();
-    const [timeRange, setTimeRange] = useState("90d");
-    const [chartData, setChartData] = useState(chartDetails?.chartData || []);
+    // const isMobile = useIsMobile();
+    // const [timeRange, setTimeRange] = useState("90d");
+    const chartData = chartDetails?.chartData || [];
 
     // Calculate max value from the data
     const maxValue = Math.max(
@@ -58,7 +58,7 @@ export function ChartBarMultiple() {
             <CardContent>
                 <ChartContainer
                     config={chartConfig}
-                    className="aspect-auto h-[250px] w-full"
+                    className="aspect-auto h-62.5 w-full"
                 >
                     <BarChart accessibilityLayer data={chartData}>
                         <CartesianGrid vertical={false} />

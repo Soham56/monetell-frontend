@@ -1,28 +1,8 @@
-import { useState } from "react";
-import {
-    FileText,
-    File,
-    Search,
-    Clock,
-    XCircle,
-    ChevronDown,
-    Building2,
-    CheckCircle2,
-    AlertCircle,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+// import { useState } from "react";
+import { FileText, Building2, CheckCircle2, AlertCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-    Popover,
-    PopoverContent,
-    PopoverTrigger,
-} from "@/components/ui/popover";
-import { Checkbox } from "@/components/ui/checkbox";
 import { DataTable } from "./data-table";
 import { columns } from "./columns";
-import { data } from "./data";
 import { useQuery } from "@tanstack/react-query";
 import { getFiles, getFileSummary } from "@/api/files.api";
 import { SectionCards } from "@/components/section-cards";
@@ -30,13 +10,8 @@ import { TypographyH2 } from "@/components/page-heading";
 import { FileFilter } from "./files-filter";
 
 export function DocumentsPage() {
-    const [pageInfo, setPageInfo] = useState({ pageSize: 10, pageNo: 0 });
-    const [filters, setFilters] = useState({});
-    const {
-        isError: isFilesError,
-        isLoading: isFilesLoading,
-        data: fileDetails,
-    } = useQuery({
+    const pageInfo = { pageSize: 10, pageNo: 0 };
+    const { data: fileDetails } = useQuery({
         queryKey: ["files"],
         queryFn: () => getFiles(pageInfo.pageNo, pageInfo.pageSize),
     });

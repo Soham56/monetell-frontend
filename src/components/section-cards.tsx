@@ -1,6 +1,4 @@
 import { type ReactElement } from "react";
-import { IconTrendingDown, IconTrendingUp } from "@tabler/icons-react";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
     Card,
@@ -10,7 +8,6 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui/card";
-import { formatCurrency, formatDate } from "@/utils";
 
 export function SectionCards({
     isLoading,

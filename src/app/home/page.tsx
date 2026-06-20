@@ -6,7 +6,6 @@ import {
     fetchChartDetails,
     fetchTransactions,
 } from "@/api/transactions.api";
-import { ChartBarMultiple } from "@/components/bar-chart";
 import { subDays } from "date-fns";
 
 export async function fetchTableData() {

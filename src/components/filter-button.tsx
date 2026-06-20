@@ -19,8 +19,6 @@ import { useState } from "react";
 import { Spinner } from "@/components/ui/spinner";
 import { ToggleGroupSpacing } from "./toggle-transaction-type";
 import type { FilterConfigurations } from "@/types/filter-types";
-import { fetchTransactions } from "@/api";
-import { transformConfigurations } from "@/utils";
 
 export function FilterButton({
     setAppliedFilters,

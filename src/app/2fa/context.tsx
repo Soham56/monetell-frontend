@@ -1,7 +1,7 @@
 import { checkTwoFaVerified } from "@/utils";
 import { useUser } from "@clerk/clerk-react";
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 
 type TwoFactorState = {
     qrCode: string | null;
@@ -25,7 +25,6 @@ export function TwoFactorProvider({ children }: { children: ReactNode }) {
         manualKey: null,
         backupCodes: [],
     });
-    const navigate = useNavigate();
     const { user } = useUser();
 
     const setTwoFactor: TwoFactorUpdate = (patch) => {

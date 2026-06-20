@@ -8,7 +8,6 @@ import {
     Navigate,
     RouterProvider,
 } from "react-router-dom";
-import { fetchTableData } from "./app/home/page";
 import TwoFaProtected from "./context/twoFaVerified";
 import { ThemeProvider } from "./components/theme-provider";
 import { DocumentsPage } from "./app/files/page";

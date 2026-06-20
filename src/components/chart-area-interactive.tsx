@@ -7,7 +7,6 @@ import { format, subDays } from "date-fns";
 import { type DateRange } from "react-day-picker";
 import { ButtonGroup } from "@/components/ui/button-group";
 
-import { useIsMobile } from "@/hooks/use-mobile";
 import {
     Card,
     CardAction,
@@ -33,7 +32,6 @@ import {
     PopoverTrigger,
 } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { useLoaderData } from "react-router-dom";
 import { fetchChartDetails } from "@/api";
 import { useQuery } from "@tanstack/react-query";
 
@@ -236,7 +234,7 @@ export function ChartAreaInteractive() {
                             </Button>
                         </PopoverTrigger>
                         <PopoverContent className="w-auto p-0">
-                            <Card className="mx-auto w-fit max-w-[300px] @[767px]/card:hidden">
+                            <Card className="mx-auto w-fit max-w-75 @[767px]/card:hidden">
                                 <CardContent>
                                     <Calendar
                                         mode="range"
@@ -284,7 +282,7 @@ export function ChartAreaInteractive() {
                 {isLoading ? (
                     <div className="space-y-3">
                         <div className="space-y-2">
-                            <Skeleton className="h-[250px] w-full rounded-lg" />
+                            <Skeleton className="h-62.5 w-full rounded-lg" />
                         </div>
                         <div className="flex gap-2 pt-2">
                             <Skeleton className="h-4 w-24" />
@@ -294,7 +292,7 @@ export function ChartAreaInteractive() {
                 ) : (
                     <ChartContainer
                         config={chartConfig}
-                        className="aspect-auto h-[250px] w-full"
+                        className="aspect-auto h-62.5 w-full"
                     >
                         <AreaChart data={chartData}>
                             <defs>

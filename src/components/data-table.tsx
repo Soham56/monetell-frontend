@@ -90,7 +90,6 @@ import {
 import { ArrowDownRight, ArrowUpRight, CircleX } from "lucide-react";
 import { FilterButton } from "./filter-button";
 import type { FilterConfigurations } from "@/types/filter-types";
-import { useLoaderData } from "react-router-dom";
 import { fetchTransactions } from "@/api";
 import { useHomeContext } from "@/app/home/context";
 import { transformConfigurations } from "@/utils";

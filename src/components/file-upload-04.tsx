@@ -197,49 +197,44 @@ export default function FileUpload04() {
                             </p>
 
                             {fileDetails.length > 0 &&
-                                fileDetails.map(
-                                    ({ file, progress, uploading }, index) => {
-                                        return (
-                                            <Card
-                                                className="relative mt-8 bg-muted p-4 gap-4"
-                                                key={index}
+                                fileDetails.map(({ file }, index) => {
+                                    return (
+                                        <Card
+                                            className="relative mt-8 bg-muted p-4 gap-4"
+                                            key={index}
+                                        >
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="icon-sm"
+                                                className="absolute right-1 top-1 text-muted-foreground hover:text-foreground"
+                                                aria-label="Remove"
+                                                onClick={() => resetFile(index)}
                                             >
-                                                <Button
-                                                    type="button"
-                                                    variant="ghost"
-                                                    size="icon-sm"
-                                                    className="absolute right-1 top-1 text-muted-foreground hover:text-foreground"
-                                                    aria-label="Remove"
-                                                    onClick={() =>
-                                                        resetFile(index)
-                                                    }
-                                                >
-                                                    <X
-                                                        className="h-5 w-5 shrink-0"
-                                                        aria-hidden={true}
-                                                    />
-                                                </Button>
+                                                <X
+                                                    className="h-5 w-5 shrink-0"
+                                                    aria-hidden={true}
+                                                />
+                                            </Button>
 
-                                                <div className="flex items-center space-x-2.5">
-                                                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-background shadow-sm ring-1 ring-inset ring-border">
-                                                        {getFileIcon(
-                                                            file?.name,
-                                                        )}
-                                                    </span>
-                                                    <div>
-                                                        <p className="text-pretty text-xs font-medium text-foreground">
-                                                            {file?.name}
-                                                        </p>
-                                                        <p className="text-pretty mt-0.5 text-xs text-muted-foreground">
-                                                            {file &&
-                                                                formatFileSize(
-                                                                    file.size,
-                                                                )}
-                                                        </p>
-                                                    </div>
+                                            <div className="flex items-center space-x-2.5">
+                                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-background shadow-sm ring-1 ring-inset ring-border">
+                                                    {getFileIcon(file?.name)}
+                                                </span>
+                                                <div>
+                                                    <p className="text-pretty text-xs font-medium text-foreground">
+                                                        {file?.name}
+                                                    </p>
+                                                    <p className="text-pretty mt-0.5 text-xs text-muted-foreground">
+                                                        {file &&
+                                                            formatFileSize(
+                                                                file.size,
+                                                            )}
+                                                    </p>
                                                 </div>
+                                            </div>
 
-                                                {/* <div className="flex items-center space-x-3">
+                                            {/* <div className="flex items-center space-x-3">
                                             <Progress
                                                 value={progress}
                                                 className="h-1.5"
@@ -248,10 +243,9 @@ export default function FileUpload04() {
                                                 {progress}%
                                             </span>
                                         </div> */}
-                                            </Card>
-                                        );
-                                    },
-                                )}
+                                        </Card>
+                                    );
+                                })}
                         </div>
                         <DialogFooter>
                             <div className="mt-8 flex items-center justify-end space-x-3">
