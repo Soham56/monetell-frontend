@@ -119,12 +119,12 @@ export const columns: ColumnDef<z.infer<typeof file>>[] = [
             return (
                 <div className="flex items-center gap-2">
                     <img
-                        src={getBankImage(account.bank_name)}
-                        alt={account.bank_name}
+                        src={getBankImage(account?.bank_name || "NA")}
+                        alt={account?.bank_name || "NA"}
                         className="w-5 h-5"
                     />
                     <span className="text-sm">
-                        {account.masked_account_number}
+                        {account?.masked_account_number}
                     </span>
                 </div>
             );
