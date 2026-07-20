@@ -22,6 +22,7 @@
     "@shadcnblocks": "https://shadcnblocks.com/r/{name}.json",
     "@aceternity": "https://ui.aceternity.com/registry/{name}.json",
     "@animate-ui": "https://animate-ui.com/r/{name}.json",
-    "@blocks": "https://blocks.so/r/{name}.json"
+    "@blocks": "https://blocks.so/r/{name}.json",
+    "@shadcnstore": "https://shadcnstore.com/r/{name}.json"
   }
 }
