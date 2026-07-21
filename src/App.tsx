@@ -1,17 +1,22 @@
 import { Protect } from "@clerk/clerk-react";
-import { HomePage, Layout } from "./app/home";
-import LandingPage from "./app/landing/page";
-import SignInPage from "./app/auth/page";
-import TwoFactorAuthenticationPage from "./app/2fa/page";
+import { HomePage } from "./features/main";
+import Layout from "@/layouts/main";
+import LandingPage from "./features/landing/page";
+import SignInPage from "./features/auth/page";
+import TwoFactorAuthenticationPage from "./features/2fa/page";
+import ComingSoonPage from "@/components/coming-soon";
+
 import {
     createBrowserRouter,
     Navigate,
     RouterProvider,
 } from "react-router-dom";
 import TwoFaProtected from "./context/twoFaVerified";
-import { ThemeProvider } from "./components/theme-provider";
-import { DocumentsPage } from "./app/files/page";
+import { ThemeProvider } from "./context/theme-provider";
+import { DocumentsPage } from "./features/main/pages/files/page";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ErrorPage } from "./components/error-page";
+import ErrorHandler from "./features/main/error";
 
 const queryClient = new QueryClient();
 
@@ -48,6 +53,7 @@ const router = createBrowserRouter([
                 </TwoFaProtected>
             </Protect>
         ),
+        errorElement: <ErrorHandler />,
         children: [
             {
                 index: true,
@@ -55,17 +61,25 @@ const router = createBrowserRouter([
             },
             {
                 path: "charts",
-                element: <div> Charts Page</div>,
+                element: <ComingSoonPage />,
             },
             {
                 path: "ai-analysis",
-                element: <div> AI Analysis Page</div>,
+                element: <ComingSoonPage />,
             },
             {
                 path: "documents",
                 element: <DocumentsPage />,
             },
+            {
+                path: "*",
+                element: <ErrorPage />,
+            },
         ],
+    },
+    {
+        path: "*",
+        element: <ErrorPage />,
     },
 ]);
 

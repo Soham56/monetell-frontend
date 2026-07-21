@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
-import { useHomeContext } from "@/app/home/context";
+import { useHomeContext } from "@/features/main/context/main";
 
 const AmountSelector = () => {
     const { configurations, setConfigurations } = useHomeContext();

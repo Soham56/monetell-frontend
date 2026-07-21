@@ -20,7 +20,7 @@ import {
     DialogTrigger,
 } from "@/components/ui/dialog";
 
-import { uploadFiles as uploadPdfFiles } from "@/api";
+import { uploadFiles as uploadPdfFiles } from "@/features/main/pages/dashboard/api/upload.api";
 import { Spinner } from "./ui/spinner";
 
 export default function FileUpload04() {

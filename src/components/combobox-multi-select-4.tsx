@@ -19,7 +19,7 @@ import {
     PopoverTrigger,
 } from "@/components/ui/popover";
 import { Label } from "@/components/ui/label";
-import { useHomeContext } from "@/app/home/context";
+import { useHomeContext } from "@/features/main/context/main";
 import type { FilterConfigurations } from "@/types/filter-types";
 
 export const title = "With Checkboxes Visible";
@@ -63,7 +63,7 @@ const SelectCategory = () => {
                     <Button
                         id="categories"
                         aria-expanded={open}
-                        className="w-[250px] justify-between font-normal text-normal"
+                        className="w-62.5 justify-between font-normal text-normal"
                         role="combobox"
                         variant="outline"
                     >
@@ -76,7 +76,7 @@ const SelectCategory = () => {
                     </Button>
                 </div>
             </PopoverTrigger>
-            <PopoverContent className="w-[250px] p-0">
+            <PopoverContent className="w-62.5 p-0">
                 <Command>
                     <CommandInput placeholder="Search categories..." />
                     <CommandList>

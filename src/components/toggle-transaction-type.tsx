@@ -1,6 +1,6 @@
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Label } from "@/components/ui/label";
-import { useHomeContext } from "@/app/home/context";
+import { useHomeContext } from "@/features/main/context/main";
 
 export function ToggleGroupSpacing() {
     const { configurations, setConfigurations } = useHomeContext();

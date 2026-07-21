@@ -12,7 +12,7 @@ import {
 import { addDays, format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 import { type DateRange } from "react-day-picker";
-import { useHomeContext } from "@/app/home/context";
+import { useHomeContext } from "@/features/main/context/main";
 
 export function DatePickerWithRange() {
     const { configurations, setConfigurations } = useHomeContext();

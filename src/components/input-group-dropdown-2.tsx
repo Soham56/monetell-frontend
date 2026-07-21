@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/input-group";
 import { useState } from "react";
 import { Label } from "@/components/ui/label";
-import { useHomeContext } from "@/app/home/context";
+import { useHomeContext } from "@/features/main/context/main";
 import { SEARCH_TYPES, type ValueOfSearchTypes } from "@/types/filter-types";
 
 const TransactionSearchBar = () => {
@@ -50,7 +50,7 @@ const TransactionSearchBar = () => {
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                             <InputGroupButton
-                                className="!pr-1.5 text-xs"
+                                className="pr-1.5! text-xs"
                                 variant="ghost"
                             >
                                 {searchType}{" "}
@@ -72,7 +72,7 @@ const TransactionSearchBar = () => {
                                 {SEARCH_TYPES.TRANSACTION_DETAILS}
                             </DropdownMenuItem>
                             <DropdownMenuItem>
-                                {SEARCH_TYPES.PAYMENT_TYPES}
+                                {SEARCH_TYPES.PAYMENT_METHOD}
                             </DropdownMenuItem>
                             <DropdownMenuItem>
                                 {SEARCH_TYPES.MERCHANT_NAME}

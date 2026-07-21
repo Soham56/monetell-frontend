@@ -11,7 +11,7 @@ export type FilterConfigurations = {
     categories?: string[];
     [SEARCH_TYPES.TRANSACTION_DETAILS]?: string;
     [SEARCH_TYPES.MERCHANT_NAME]?: string;
-    [SEARCH_TYPES.PAYMENT_TYPES]?: string;
+    [SEARCH_TYPES.PAYMENT_METHOD]?: string;
     pageNo?: number;
     pageSize?: number;
 };
@@ -22,7 +22,7 @@ export type ValueOfSearchTypes =
 export const SEARCH_TYPES = {
     TRANSACTION_DETAILS: "Transaction Details",
     MERCHANT_NAME: "Merchant Name",
-    PAYMENT_TYPES: "Payment Type",
+    PAYMENT_METHOD: "Payment Method",
 } as const;
 
 export const TRANSACTION_TYPE = "Transaction Type";
