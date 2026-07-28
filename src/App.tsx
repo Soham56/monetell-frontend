@@ -17,6 +17,7 @@ import { DocumentsPage } from "./features/main/pages/files/page";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ErrorPage } from "./components/error-page";
 import ErrorHandler from "./features/main/error";
+import { Toaster } from "./components/ui/sonner";
 
 const queryClient = new QueryClient();
 
@@ -87,6 +88,7 @@ function App() {
     return (
         <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
             <RouterProvider router={router} />
+            <Toaster />
         </ThemeProvider>
     );
 }

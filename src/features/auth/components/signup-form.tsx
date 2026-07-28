@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { FieldDescription } from "@/components/ui/field";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ThreeDMarquee } from "../../../components/ui/3d-marquee";
 import { SignIn, SignUp } from "@clerk/clerk-react";
 import {
@@ -45,6 +46,23 @@ const images = [
     "https://assets.aceternity.com/world-map.webp",
 ];
 
+function AuthSkeleton() {
+    return (
+        <div className="space-y-6 p-6 items-center">
+            <Skeleton className="h-8 w-[98%] mx-auto" />
+            <div className="grid grid-cols-2 gap-1 justify-items-center">
+                <Skeleton className="h-8 w-[95%] mx-auto" />
+                <Skeleton className="h-8 w-[95%] mx-auto" />
+            </div>
+            <Skeleton className="h-px w-[95%] mx-auto my-8" />
+            <div className="space-y-4">
+                <Skeleton className="h-8 w-[98%] mx-auto" />
+                <Skeleton className="h-8 w-[98%] mx-auto" />
+            </div>
+        </div>
+    );
+}
+
 export function SignupForm({
     className,
     ...props
@@ -62,15 +80,15 @@ export function SignupForm({
                             <TabsContent value="signin">
                                 <SignIn
                                     signUpUrl="/sign-in"
-                                    fallback={"Loading..."}
-                                    forceRedirectUrl={"/2fa-setup"}
+                                    fallback={<AuthSkeleton />}
+                                    forceRedirectUrl="/2fa-setup"
                                 />
                             </TabsContent>
                             <TabsContent value="signup">
                                 <SignUp
                                     signInUrl="/sign-in"
-                                    fallback={"Loading..."}
-                                    forceRedirectUrl={"/2fa-setup"}
+                                    fallback={<AuthSkeleton />}
+                                    forceRedirectUrl="/2fa-setup"
                                 />
                             </TabsContent>
                         </TabsContents>
