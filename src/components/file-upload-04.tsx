@@ -45,8 +45,6 @@ export default function FileUpload04() {
             return;
         }
         setIsLoading(true);
-        console.log("Uploading files...");
-        console.log(fileDetails);
 
         const formData = new FormData();
         fileDetails.forEach(({ file }) => {
@@ -58,6 +56,7 @@ export default function FileUpload04() {
             console.log("Upload response:", response);
         } catch (error) {
             console.error("Upload error:", error);
+            toast.error("Failed to upload files. Please try again.");
         } finally {
             setIsLoading(false);
             setIsOpen(false);

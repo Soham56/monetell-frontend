@@ -19,6 +19,7 @@ import { useState } from "react";
 import { Spinner } from "@/components/ui/spinner";
 import { ToggleGroupSpacing } from "../../../../../components/toggle-transaction-type";
 import type { FilterConfigurations } from "@/types/filter-types";
+import { toast } from "sonner";
 
 export function FilterButton({
     setAppliedFilters,
@@ -38,6 +39,11 @@ export function FilterButton({
             setOpen(false);
         } catch (error) {
             console.error("Error applying filters:", error);
+            toast.error(
+                <p className="text-red-600">
+                    Failed to apply filters. Please try again.
+                </p>,
+            );
         } finally {
             setIsLoading(false);
         }

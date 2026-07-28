@@ -1,5 +1,5 @@
 import type { FilterConfigurations } from "@/types/filter-types";
-import axios from "../../../../../lib/axios";
+import axios from "@/lib/axios";
 export async function fetchTransactions(params: FilterConfigurations) {
     try {
         const response = await axios.get("/transactions", { params });

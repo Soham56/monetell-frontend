@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { generate2FASetup } from "../../api/auth.api";
 import { useTwoFactorContext } from "@/features/2fa/context";
+import { toast } from "sonner";
 
 interface QRCodeStepProps {
     onSubmit: () => void;
@@ -22,6 +23,11 @@ export default function QRCodeStep({ onSubmit }: QRCodeStepProps) {
             setTwoFactor({ manualKey, qrCode });
         } catch (err) {
             console.error("Failed to generate QR code:", err);
+            toast.error(
+                <p className="text-red-600">
+                    Failed to generate QR code. Please try again.
+                </p>,
+            );
         } finally {
             setIsLoading(false);
         }

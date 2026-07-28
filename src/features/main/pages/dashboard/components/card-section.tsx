@@ -19,7 +19,7 @@ const CardSection = () => {
     const cardDetails = [
         {
             cardDescription: "Total Outflow",
-            cardTitle: isError ? "NA" : formatCurrency(data?.totalOutflow || 0),
+            cardTitle: isError ? "--" : formatCurrency(data?.totalOutflow || 0),
             cardAction: (
                 <Badge variant="outline">
                     <IconTrendingDown />
@@ -40,7 +40,7 @@ const CardSection = () => {
         },
         {
             cardDescription: "Total Inflow",
-            cardTitle: isError ? "NA" : formatCurrency(data?.totalInflow || 0),
+            cardTitle: isError ? "--" : formatCurrency(data?.totalInflow || 0),
             cardAction: (
                 <Badge variant="outline">
                     <IconTrendingUp />
@@ -61,7 +61,7 @@ const CardSection = () => {
         {
             cardDescription: "Remaining Balance",
             cardTitle: isError
-                ? "NA"
+                ? "--"
                 : formatCurrency(data?.remainingBalance.balance || 0),
             cardAction: (
                 <Badge variant="outline">
@@ -74,7 +74,7 @@ const CardSection = () => {
                     <div className="line-clamp-1 flex gap-2 font-medium">
                         As of{" "}
                         {isError
-                            ? "NA"
+                            ? "--"
                             : formatDate(
                                   data?.remainingBalance.date ||
                                       new Date().toISOString(),
@@ -89,7 +89,7 @@ const CardSection = () => {
         },
         {
             cardDescription: "Today's Spend",
-            cardTitle: isError ? "NA" : formatCurrency(data?.todaySpend),
+            cardTitle: isError ? "--" : formatCurrency(data?.todaySpend),
             cardAction: (
                 <Badge variant="outline">
                     <IconTrendingDown />

@@ -4,6 +4,7 @@ import { useTwoFactorContext } from "@/features/2fa/context";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { toast } from "sonner";
 
 export default function SuccessStep() {
     const { backupCodes } = useTwoFactorContext();
@@ -17,6 +18,11 @@ export default function SuccessStep() {
             setTimeout(() => setCopied(false), 2000);
         } catch (err) {
             console.error("Failed to copy backup codes:", err);
+            toast.error(
+                <p className="text-red-600">
+                    Failed to copy backup codes. Please try again.
+                </p>,
+            );
         }
     };
 

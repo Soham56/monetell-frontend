@@ -87,6 +87,7 @@ export const columns: ColumnDef<z.infer<typeof file>>[] = [
                 </div>
             );
         },
+        enableSorting: false,
     },
     {
         accessorKey: "file_size",
@@ -102,6 +103,7 @@ export const columns: ColumnDef<z.infer<typeof file>>[] = [
                 return `${(size / (1024 * 1024)).toFixed(2)} MB`;
             else return `${(size / (1024 * 1024 * 1024)).toFixed(2)} GB`;
         },
+        enableSorting: false,
     },
     {
         accessorKey: "bank_accounts",
@@ -123,6 +125,7 @@ export const columns: ColumnDef<z.infer<typeof file>>[] = [
                 </div>
             );
         },
+        enableSorting: false,
     },
     {
         accessorKey: "created_at",
@@ -140,6 +143,7 @@ export const columns: ColumnDef<z.infer<typeof file>>[] = [
                 minute: "2-digit",
             }).format(date);
         },
+        enableSorting: false,
     },
     {
         accessorKey: "status",
@@ -150,6 +154,7 @@ export const columns: ColumnDef<z.infer<typeof file>>[] = [
             const status = getValue() as string;
             return getStatusBadge(status);
         },
+        enableSorting: false,
     },
     {
         id: "actions",
