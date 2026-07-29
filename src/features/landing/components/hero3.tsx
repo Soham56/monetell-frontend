@@ -4,7 +4,6 @@ import { cn } from "@/lib/utils";
 
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { BackgroundRippleEffect } from "../../../components/ui/background-ripple-effect";
 import { Link } from "react-router-dom";
 import heroImage from "@/assets/hero.png";
 

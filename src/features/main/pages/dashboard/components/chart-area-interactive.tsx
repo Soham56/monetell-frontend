@@ -56,11 +56,7 @@ export function ChartAreaInteractive() {
         undefined,
     );
 
-    const {
-        isLoading,
-        isError,
-        data: { chartData } = { chartData: [] },
-    } = useQuery({
+    const { isLoading, data: { chartData } = { chartData: [] } } = useQuery({
         queryKey: ["chartDetails", dateRange],
         queryFn: () =>
             fetchChartDetails(
