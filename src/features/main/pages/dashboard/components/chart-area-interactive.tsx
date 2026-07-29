@@ -91,14 +91,6 @@ export function ChartAreaInteractive() {
         setTimeRange(range);
     };
 
-    if (isError) {
-        return (
-            <div className="text-red-500">
-                Failed to load chart data. Please try again later.
-            </div>
-        );
-    }
-
     return (
         <Card className="@container/card">
             <CardHeader>
