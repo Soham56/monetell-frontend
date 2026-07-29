@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { generate2FASetup } from "../../api/auth.api";
 import { useTwoFactorContext } from "@/features/2fa/context";
 import { toast } from "sonner";
+import { Spinner } from "@/components/ui/spinner";
 
 interface QRCodeStepProps {
     onSubmit: () => void;
@@ -43,14 +44,14 @@ export default function QRCodeStep({ onSubmit }: QRCodeStepProps) {
             {/* Step Header */}
             <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                    <div className="h-8 w-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-sm font-semibold">
+                    <div className="h-8 w-8 rounded-full bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100 flex items-center justify-center text-sm font-semibold">
                         1
                     </div>
-                    <h2 className="text-xl font-semibold text-gray-900">
+                    <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100">
                         Scan QR Code
                     </h2>
                 </div>
-                <p className="text-sm text-gray-600 ml-10">
+                <p className="text-sm text-slate-600 dark:text-slate-400 ml-10">
                     Scan this QR code with your authenticator app
                 </p>
             </div>
@@ -58,7 +59,7 @@ export default function QRCodeStep({ onSubmit }: QRCodeStepProps) {
             {/* QR Code Display */}
             {qrCode ? (
                 <div className="space-y-4">
-                    <div className="flex justify-center p-4 bg-gray-50 border-2 border-gray-200 rounded-lg">
+                    <div className="flex justify-center p-4 bg-slate-50 border-2 border-slate-200 dark:bg-slate-950 dark:border-slate-700 rounded-lg">
                         <div className="relative h-48 w-48">
                             <img
                                 src={qrCode || "/vite.svg"}
@@ -70,13 +71,13 @@ export default function QRCodeStep({ onSubmit }: QRCodeStepProps) {
 
                     {/* Manual Entry Option */}
                     <div className="space-y-2">
-                        <p className="text-xs text-gray-600">
+                        <p className="text-xs text-slate-600 dark:text-slate-400">
                             Can't scan? Enter this code manually:
                         </p>
-                        <div className="p-3 bg-gray-100 rounded font-mono text-sm text-gray-900 break-all text-center">
+                        <div className="p-3 bg-slate-100 dark:bg-slate-900 rounded font-mono text-sm text-slate-900 dark:text-slate-100 break-all text-center border border-slate-200 dark:border-slate-700">
                             {manualKey}
                         </div>
-                        <p className="text-xs text-gray-500">
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
                             Enter this key in your authenticator app (Google
                             Authenticator, Authy, Microsoft Authenticator, etc.)
                         </p>
@@ -98,15 +99,21 @@ export default function QRCodeStep({ onSubmit }: QRCodeStepProps) {
                             disabled={isLoading}
                             className="w-full"
                         >
-                            {isLoading ? "Generating..." : "Generate QR Code"}
+                            {isLoading ? (
+                                <>
+                                    <Spinner /> Generating...
+                                </>
+                            ) : (
+                                "Generate QR Code"
+                            )}
                         </Button>
                     </div>
                 </div>
             )}
 
             {/* Info Banner */}
-            <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                <p className="text-xs text-blue-700">
+            <div className="p-3 bg-slate-50 border border-slate-200 dark:bg-slate-950 dark:border-slate-700 rounded-lg">
+                <p className="text-xs text-slate-700 dark:text-slate-300">
                     You'll need an authenticator app installed on your phone.
                     Download one if you don't have it.
                 </p>

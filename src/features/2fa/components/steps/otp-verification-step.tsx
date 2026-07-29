@@ -67,13 +67,13 @@ export default function OTPVerificationStep({
         <div className="w-full space-y-6 text-center">
             {/* Step Header */}
             <div className="space-y-2">
-                <div className="flex items-center gap-2">
+                <div className="flex justify-center gap-2">
                     {firstTimeUser && (
                         <div className="h-8 w-8 rounded-full bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100 flex items-center justify-center text-sm font-semibold">
                             2
                         </div>
                     )}
-                    <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100 text-center w-full">
+                    <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100 text-center">
                         Verify with Authenticator
                     </h2>
                 </div>

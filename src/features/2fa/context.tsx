@@ -39,11 +39,12 @@ export function TwoFactorProvider({ children }: { children: ReactNode }) {
         user?.publicMetadata as { two_factor_enabled?: boolean }
     )?.two_factor_enabled;
 
-    const isTwoFaVerified = checkTwoFaVerified(
-        userLastTimeSignedIn,
-        userLastTwoFaVerified,
-        isTwoFaEnabled || false,
-    );
+    const isTwoFaVerified =
+        checkTwoFaVerified(
+            userLastTimeSignedIn,
+            userLastTwoFaVerified,
+            isTwoFaEnabled || false,
+        ) && !state.qrCode;
 
     console.log("TwoFaVerified in context:", isTwoFaVerified);
 
