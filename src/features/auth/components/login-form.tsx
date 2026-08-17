@@ -113,13 +113,12 @@ export function LoginForm({
     async function signInWithGoogle() {
         try {
             setGoogleLoading(true);
-            const { data, error } = await supabase.auth.signInWithOAuth({
+            const { error } = await supabase.auth.signInWithOAuth({
                 provider: "google",
                 options: {
                     redirectTo: `${window.location.origin}/auth/callback`,
                 },
             });
-            console.log("signInWithProvider data", data);
             if (error) throw new Error(error.message);
         } catch (error) {
             if (error instanceof Error) {
@@ -135,13 +134,12 @@ export function LoginForm({
     async function signInWithGithub() {
         try {
             setGithubLoading(true);
-            const { data, error } = await supabase.auth.signInWithOAuth({
+            const { error } = await supabase.auth.signInWithOAuth({
                 provider: "github",
                 options: {
                     redirectTo: `${window.location.origin}/auth/callback`,
                 },
             });
-            console.log("signInWithProvider data", data);
             if (error) throw new Error(error.message);
         } catch (error) {
             if (error instanceof Error) {
@@ -188,7 +186,14 @@ export function LoginForm({
                         </Field>
                         <Field>
                             <Button type="submit" disabled={isSubmitting}>
-                                {isSubmitting ? "Sending OTP..." : "Login"}
+                                {isSubmitting ? (
+                                    <>
+                                        <Spinner data-icon="inline-start" />
+                                        Sending OTP...
+                                    </>
+                                ) : (
+                                    "Login"
+                                )}
                             </Button>
                         </Field>
                         <FieldSeparator>Or</FieldSeparator>
@@ -287,7 +292,14 @@ export function LoginForm({
                                 className="flex-1"
                                 disabled={isSubmitting || otp.length !== 8}
                             >
-                                {isSubmitting ? "Verifying..." : "Verify"}
+                                {isSubmitting ? (
+                                    <>
+                                        <Spinner data-icon="inline-start" />
+                                        Verifying...
+                                    </>
+                                ) : (
+                                    "Verify"
+                                )}
                             </Button>
                         </div>
                     </FieldGroup>
