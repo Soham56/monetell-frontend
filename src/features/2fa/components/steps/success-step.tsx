@@ -1,45 +1,9 @@
 "use client";
 
-import { useTwoFactorContext } from "@/features/2fa/context";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
 import { Link } from "react-router-dom";
-import { toast } from "sonner";
 
 export default function SuccessStep() {
-    const { backupCodes } = useTwoFactorContext();
-    const [copied, setCopied] = useState(false);
-
-    const handleCopyBackupCodes = async () => {
-        const codesText = backupCodes.join("\n");
-        try {
-            await navigator.clipboard.writeText(codesText);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
-        } catch (err) {
-            console.error("Failed to copy backup codes:", err);
-            toast.error(
-                <p className="text-red-600">
-                    Failed to copy backup codes. Please try again.
-                </p>,
-            );
-        }
-    };
-
-    const handleDownloadBackupCodes = () => {
-        const codesText = backupCodes.join("\n");
-        const element = document.createElement("a");
-        element.setAttribute(
-            "href",
-            "data:text/plain;charset=utf-8," + encodeURIComponent(codesText),
-        );
-        element.setAttribute("download", "backup-codes.txt");
-        element.style.display = "none";
-        document.body.appendChild(element);
-        element.click();
-        document.body.removeChild(element);
-    };
-
     return (
         <div className="w-full space-y-6">
             {/* Success Icon */}
@@ -83,7 +47,7 @@ export default function SuccessStep() {
                 </div>
 
                 {/* Backup Codes Display */}
-                <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 space-y-2 font-mono text-sm text-gray-900 dark:bg-slate-950 dark:border-slate-700 dark:text-slate-100">
+                {/* <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 space-y-2 font-mono text-sm text-gray-900 dark:bg-slate-950 dark:border-slate-700 dark:text-slate-100">
                     {backupCodes.map((code, index) => (
                         <div key={index} className="flex items-center gap-2">
                             <span className="text-gray-400 dark:text-slate-500 w-4">
@@ -92,11 +56,11 @@ export default function SuccessStep() {
                             <span className="tracking-wide">{code}</span>
                         </div>
                     ))}
-                </div>
+                </div> */}
             </div>
 
             {/* Action Buttons */}
-            <div className="flex flex-col gap-2">
+            {/* <div className="flex flex-col gap-2">
                 <Button
                     type="button"
                     variant="outline"
@@ -113,7 +77,7 @@ export default function SuccessStep() {
                 >
                     Download Codes
                 </Button>
-            </div>
+            </div> */}
 
             {/* Important Notice */}
             <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg space-y-2 dark:bg-yellow-950 dark:border-yellow-700">
