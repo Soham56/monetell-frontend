@@ -1,10 +1,10 @@
-import { SignupForm } from "@/features/auth/components/signup-form";
+import { LoginForm } from "@/features/auth/components/login-form";
 
-export default function SignupPage() {
+export default function AuthPage() {
     return (
-        <div className="bg-muted flex min-h-svh flex-col items-center justify-center p-6 md:p-10">
-            <div className="w-full max-w-sm md:max-w-4xl">
-                <SignupForm />
+        <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10">
+            <div className="w-full max-w-sm">
+                <LoginForm />
             </div>
         </div>
     );

@@ -1,13 +1,11 @@
 "use client";
 
-import type React from "react";
-
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { generate2FASetup } from "../../api/auth.api";
-import { useTwoFactorContext } from "@/features/2fa/context";
+import { useTwoFactorContext } from "@/features/2fa/context/mfa-context";
 import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
+import { supabase } from "@/lib/supabase";
 
 interface QRCodeStepProps {
     onSubmit: () => void;
@@ -20,8 +18,17 @@ export default function QRCodeStep({ onSubmit }: QRCodeStepProps) {
     const handleGenerateQR = async () => {
         setIsLoading(true);
         try {
-            const { manualKey, qrCode } = await generate2FASetup();
-            setTwoFactor({ manualKey, qrCode });
+            const { data, error } = await supabase.auth.mfa.enroll({
+                factorType: "totp",
+                friendlyName: "monetell",
+            });
+            if (error) throw new Error(error.message);
+            console.log(data);
+            setTwoFactor({
+                manualKey: data.totp.secret,
+                qrCode: data.totp.qr_code,
+                factorId: data.id,
+            });
         } catch (err) {
             console.error("Failed to generate QR code:", err);
             toast.error(
@@ -34,8 +41,7 @@ export default function QRCodeStep({ onSubmit }: QRCodeStepProps) {
         }
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
+    const handleSubmit = () => {
         onSubmit();
     };
 
@@ -43,15 +49,12 @@ export default function QRCodeStep({ onSubmit }: QRCodeStepProps) {
         <div className="w-full space-y-6">
             {/* Step Header */}
             <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                    <div className="h-8 w-8 rounded-full bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100 flex items-center justify-center text-sm font-semibold">
-                        1
-                    </div>
+                <div className="flex items-center justify-center">
                     <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100">
                         Scan QR Code
                     </h2>
                 </div>
-                <p className="text-sm text-slate-600 dark:text-slate-400 ml-10">
+                <p className="text-sm text-slate-600 dark:text-slate-400 ml-10 text-center">
                     Scan this QR code with your authenticator app
                 </p>
             </div>
@@ -59,12 +62,12 @@ export default function QRCodeStep({ onSubmit }: QRCodeStepProps) {
             {/* QR Code Display */}
             {qrCode ? (
                 <div className="space-y-4">
-                    <div className="flex justify-center p-4 bg-slate-50 border-2 border-slate-200 dark:bg-slate-950 dark:border-slate-700 rounded-lg">
-                        <div className="relative h-48 w-48">
+                    <div className="flex justify-center rounded-xl p-4 bg-slate-50 border-2 border-slate-200 dark:bg-slate-950 dark:border-slate-700 dark:ring-slate-600">
+                        <div className="relative h-48 w-48 overflow-hidden rounded-md bg-white">
                             <img
-                                src={qrCode || "/vite.svg"}
+                                src={qrCode || ""}
                                 alt="QR Code for 2FA"
-                                className="w-full h-full object-contain rounded-md"
+                                className="h-full w-full object-contain bg-white"
                             />
                         </div>
                     </div>

@@ -9,31 +9,25 @@ import {
     InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
-import { verify2FASetup } from "../../api/auth.api";
-import { useTwoFactorContext } from "@/features/2fa/context";
+import { useTwoFactorContext } from "@/features/2fa/context/mfa-context";
 import { useNavigate } from "react-router-dom";
-import { useAuth, useUser } from "@clerk/clerk-react";
 import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
+import { supabase } from "@/lib/supabase";
 
 interface OTPVerificationStepProps {
-    onSubmit: () => void;
     onBack?: () => void;
 }
 
 export default function OTPVerificationStep({
-    onSubmit,
     onBack,
 }: OTPVerificationStepProps) {
-    const { setTwoFactor } = useTwoFactorContext();
-    const { getToken } = useAuth();
-    const { user } = useUser();
+    const { factorId } = useTwoFactorContext();
     const [otp, setOtp] = useState<string>("");
     const [isLoading, setIsLoading] = useState(false);
     const navigate = useNavigate();
-    const firstTimeUser = onBack;
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.SubmitEvent) => {
         e.preventDefault();
 
         if (otp.length !== 6) {
@@ -43,21 +37,29 @@ export default function OTPVerificationStep({
 
         setIsLoading(true);
         try {
-            const { recoveryCodes } = await verify2FASetup(otp);
-            await getToken({ skipCache: true });
-            await user?.reload();
-            if (!firstTimeUser) {
-                navigate("/app");
+            const challenge = await supabase.auth.mfa.challenge({ factorId });
+            if (challenge.error) {
+                throw new Error(challenge.error.message);
             }
-            setTwoFactor({ backupCodes: recoveryCodes });
-            onSubmit();
+            const challengeId = challenge.data.id;
+            const verify = await supabase.auth.mfa.verify({
+                factorId,
+                challengeId,
+                code: otp,
+            });
+            if (verify.error) {
+                throw new Error(verify.error.message);
+            }
+            navigate("/app");
         } catch (err) {
             console.error("OTP verification failed:", { err });
-            toast.error(
-                <p className="text-red-600">
-                    Failed to verify OTP. Please try again.
-                </p>,
-            );
+            if (err instanceof Error) toast.error(err.message);
+            else
+                toast.error(
+                    <p className="text-red-600">
+                        Failed to verify OTP. Please try again.
+                    </p>,
+                );
         } finally {
             setIsLoading(false);
         }
@@ -67,12 +69,7 @@ export default function OTPVerificationStep({
         <div className="w-full space-y-6 text-center">
             {/* Step Header */}
             <div className="space-y-2">
-                <div className="flex justify-center gap-2">
-                    {firstTimeUser && (
-                        <div className="h-8 w-8 rounded-full bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100 flex items-center justify-center text-sm font-semibold">
-                            2
-                        </div>
-                    )}
+                <div className="flex justify-center">
                     <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100 text-center">
                         Verify with Authenticator
                     </h2>

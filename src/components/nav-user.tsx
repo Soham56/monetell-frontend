@@ -6,7 +6,7 @@ import {
     IconUserCircle,
 } from "@tabler/icons-react";
 
-import { Avatar } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -22,21 +22,13 @@ import {
     SidebarMenuItem,
     useSidebar,
 } from "@/components/ui/sidebar";
-import { SignOutButton, UserAvatar, useUser } from "@clerk/clerk-react";
+import { useHomeContext } from "@/features/main/context/main";
+import { Button } from "./ui/button";
+import { Spinner } from "./ui/spinner";
 
-export function NavUser(
-    {
-        // user,
-    }: {
-        // user: {
-        //   name: string
-        //   email: string
-        //   avatar: string
-        // }
-    },
-) {
+export function NavUser() {
     const { isMobile } = useSidebar();
-    const { user } = useUser();
+    const { user, signOut, signingOut } = useHomeContext();
 
     return (
         <SidebarMenu>
@@ -48,14 +40,17 @@ export function NavUser(
                             className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
                         >
                             <Avatar className="h-8 w-8 rounded-lg">
-                                <UserAvatar fallback={<IconUserCircle />} />
+                                <AvatarImage src={user.userProfilePicture} />
+                                <AvatarFallback>
+                                    <IconUserCircle />
+                                </AvatarFallback>
                             </Avatar>
                             <div className="grid flex-1 text-left text-sm leading-tight">
                                 <span className="truncate font-medium">
-                                    {user?.firstName + " " + user?.lastName}
+                                    {user.userFullName}
                                 </span>
                                 <span className="text-muted-foreground truncate text-xs">
-                                    {user?.emailAddresses[0]?.emailAddress}
+                                    {user.userEmail}
                                 </span>
                             </div>
                             <IconDotsVertical className="ml-auto size-4" />
@@ -70,19 +65,19 @@ export function NavUser(
                         <DropdownMenuLabel className="p-0 font-normal">
                             <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                                 <Avatar className="h-8 w-8 rounded-lg">
-                                    <UserAvatar
-                                        fallback={<IconUserCircle />}
-                                        appearance={{
-                                            theme: "simple",
-                                        }}
+                                    <AvatarImage
+                                        src={user.userProfilePicture}
                                     />
+                                    <AvatarFallback>
+                                        <IconUserCircle />
+                                    </AvatarFallback>
                                 </Avatar>
                                 <div className="grid flex-1 text-left text-sm leading-tight">
                                     <span className="truncate font-medium">
-                                        {user?.firstName + " " + user?.lastName}
+                                        {user.userFullName}
                                     </span>
                                     <span className="text-muted-foreground truncate text-xs">
-                                        {user?.emailAddresses[0]?.emailAddress}
+                                        {user.userEmail}
                                     </span>
                                 </div>
                             </div>
@@ -103,12 +98,18 @@ export function NavUser(
                             </DropdownMenuItem>
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />
-                        <SignOutButton>
-                            <DropdownMenuItem>
-                                <IconLogout />
-                                Log out
-                            </DropdownMenuItem>
-                        </SignOutButton>
+                        <Button
+                            onClick={signOut}
+                            disabled={signingOut}
+                            size={"lg"}
+                            className="w-full"
+                        >
+                            {signingOut && <Spinner data-icon="inline-start" />}
+                            {/* <DropdownMenuItem> */}
+                            <IconLogout />
+                            {signingOut ? "Logging out ..." : "Log out"}
+                            {/* </DropdownMenuItem> */}
+                        </Button>
                     </DropdownMenuContent>
                 </DropdownMenu>
             </SidebarMenuItem>

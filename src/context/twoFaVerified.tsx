@@ -1,37 +1,47 @@
-import { checkTwoFaVerified } from "@/utils/utils";
-import { useUser } from "@clerk/clerk-react";
+import RippleSpinner from "@/components/shadcn-space/spinner/spinner-09";
+import { supabase } from "@/lib/supabase";
+import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
+import { toast } from "sonner";
 
 export default function TwoFaProtected({
     children,
 }: {
     children: React.ReactNode;
 }) {
-    const { user } = useUser();
-    const userLastTimeSignedIn = user?.lastSignInAt as Date,
-        userLastTwoFaVerified = user?.publicMetadata
-            ?.last_twofa_verified_at as string;
+    const [loading, setLoading] = useState(true);
+    const [isTwoFaVerified, setIsTwoFaVerified] = useState(false);
 
-    if (!userLastTimeSignedIn || !userLastTwoFaVerified) {
-        return <Navigate to="/2fa-setup" replace />;
-    }
-    const isTwoFaEnabled = (
-        user?.publicMetadata as { two_factor_enabled?: boolean }
-    )?.two_factor_enabled;
+    useEffect(() => {
+        (async () => {
+            try {
+                const { data: assuranceLevel, error } =
+                    await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
 
-    const isTwoFaVerified = checkTwoFaVerified(
-        userLastTimeSignedIn,
-        userLastTwoFaVerified,
-        isTwoFaEnabled || false,
-    );
+                if (error) throw new Error(error.message);
+
+                const twoFaVerified =
+                    assuranceLevel?.nextLevel === "aal2" &&
+                    assuranceLevel.currentLevel === assuranceLevel.nextLevel;
+
+                setIsTwoFaVerified(twoFaVerified);
+            } catch (error) {
+                if (error instanceof Error) toast.error(error.message);
+                else
+                    toast.error(
+                        "Something went wrong, please try again later !",
+                    );
+            } finally {
+                setLoading(false);
+            }
+        })();
+    });
+
+    if (loading) return <RippleSpinner />;
 
     return (
         <>
-            {isTwoFaVerified ? (
-                <>{children}</>
-            ) : (
-                <Navigate to="/2fa-setup" replace />
-            )}
+            {isTwoFaVerified ? <>{children}</> : <Navigate to="/mfa" replace />}
         </>
     );
 }
