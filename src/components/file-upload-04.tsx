@@ -35,7 +35,7 @@ export default function FileUpload04() {
     const [isOpen, setIsOpen] = useState(false);
     const validFileTypes = ["application/pdf"];
 
-    const uploadFiles = async (e: React.FormEvent<HTMLFormElement>) => {
+    const uploadFiles = async (e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
         if (fileDetails.length === 0) {
             toast.error("Please select at least one file to upload.", {
@@ -53,10 +53,55 @@ export default function FileUpload04() {
 
         try {
             const response = await uploadPdfFiles(formData);
-            console.log("Upload response:", response);
+            if (response.failedFiles) {
+                const failedFiles = response.failedFiles as Array<{
+                    filename: string;
+                    reason: string;
+                }>;
+                for (const file of failedFiles) {
+                    toast.error(
+                        `Upload failed for file ${file.filename} due to '${file.reason}'`,
+                    );
+                }
+            }
+            if (response.excessFiles) {
+                toast.error(response.excessFiles);
+            }
+            toast.success(response.message);
         } catch (error) {
             console.error("Upload error:", error);
-            toast.error("Failed to upload files. Please try again.");
+            if (
+                typeof error === "object" &&
+                error !== null &&
+                "error" in error &&
+                "reason" in error
+            ) {
+                toast.error((error as { error: string }).error);
+                const errorReason = (
+                    error as {
+                        reason: {
+                            failedFiles: Array<{
+                                filename: string;
+                                reason: string;
+                            }>;
+                            excessFiles: string;
+                        };
+                    }
+                ).reason;
+                if (errorReason?.failedFiles) {
+                    const failedFiles = errorReason.failedFiles;
+                    for (const file of failedFiles) {
+                        toast.error(
+                            `Upload failed for file ${file.filename} due to '${file.reason}'`,
+                        );
+                    }
+                }
+                if (errorReason?.excessFiles) {
+                    toast.error(errorReason.excessFiles);
+                }
+            } else {
+                toast.error("Something went wrong while uploading files");
+            }
         } finally {
             setIsLoading(false);
             setIsOpen(false);
