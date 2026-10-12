@@ -110,6 +110,16 @@ export default function MessageScrollerDemo() {
                 ]),
             );
 
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => null);
+
+                const errorMessage =
+                    errorData?.message ||
+                    `Error ${response.status}: ${response.statusText}`;
+
+                throw new Error(errorMessage);
+            }
+
             if (!response.body) {
                 throw new Error("Response body is not readable");
             }
@@ -183,6 +193,7 @@ export default function MessageScrollerDemo() {
             }
         } catch (error) {
             console.error(error);
+            console.error((error as Error).message);
             setMessages([
                 ...messages,
                 {
