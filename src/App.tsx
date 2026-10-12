@@ -4,6 +4,7 @@ import LandingPage from "./features/landing/page";
 import AuthPage from "./features/auth/page";
 import TwoFactorAuthenticationPage from "./features/2fa/page";
 import ComingSoonPage from "@/components/coming-soon";
+import ChatPage from "./features/main/pages/chat/page";
 
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import TwoFaProtected from "./context/twoFaVerified";
@@ -74,8 +75,8 @@ const router = createBrowserRouter([
                 element: <ComingSoonPage />,
             },
             {
-                path: "ai-analysis",
-                element: <ComingSoonPage />,
+                path: "chat",
+                element: <ChatPage />,
             },
             {
                 path: "documents",

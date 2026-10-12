@@ -3,7 +3,7 @@ import {
     IconChartBar,
     IconDashboard,
     IconInnerShadowTop,
-    IconListDetails,
+    IconSparkles2,
 } from "@tabler/icons-react";
 
 import { NavMain } from "@/components/nav-main";
@@ -36,9 +36,9 @@ const data = {
             icon: IconChartBar,
         },
         {
-            title: "AI Analysis",
-            url: "/ai-analysis",
-            icon: IconListDetails,
+            title: "Chat",
+            url: "/chat",
+            icon: IconSparkles2,
         },
         {
             title: "Documents",
