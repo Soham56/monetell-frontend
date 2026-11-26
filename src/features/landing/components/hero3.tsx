@@ -1,11 +1,11 @@
-import { ArrowDownRight, Star } from "lucide-react";
+import { ArrowUpRightIcon, Star } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import heroImage from "@/assets/hero.png";
+import demoVideo from "@/assets/monetell-demo.mp4";
 
 interface Hero3Props {
     heading?: string;
@@ -46,7 +46,7 @@ const Hero3 = ({
         },
     },
     reviews = {
-        count: 200,
+        count: 25,
         rating: 5.0,
         avatars: [
             {
@@ -75,7 +75,7 @@ const Hero3 = ({
 }: Hero3Props) => {
     return (
         <section className={cn("", className)}>
-            <div className="container grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
+        <div className="container grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
                 {/* <BackgroundRippleEffect /> */}
                 <div className="mx-auto flex flex-col items-center text-center md:ml-auto lg:max-w-3xl lg:items-start lg:text-left">
                     <div
@@ -129,20 +129,29 @@ const Hero3 = ({
                             </Button>
                         )}
                         {buttons.secondary && (
-                            <Button asChild variant="outline">
+                            <Button
+                                asChild
+                                variant="outline"
+                                className="border-emerald-600 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800 dark:border-emerald-500 dark:text-emerald-400 dark:hover:bg-emerald-950/40"
+                            >
                                 <a href={buttons.secondary.url}>
                                     {buttons.secondary.text}
-                                    <ArrowDownRight className="size-4" />
+                                    <ArrowUpRightIcon className="size-4" />
                                 </a>
                             </Button>
                         )}
                     </div>
                 </div>
-                <div className="flex">
-                    <img
-                        src={heroImage}
-                        alt="placeholder hero"
-                        className="max-h-[600px] w-full rounded-md object-cover lg:max-h-[800px] aspect-square"
+                <div className="flex justify-end">
+                    <video
+                        src={demoVideo}
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        controls={false}
+                        aria-label="Monetell product demo"
+                        className="max-h-[600px] w-full rounded-md object-contain lg:max-h-[800px] lg:w-[110%] lg:max-w-none"
                     />
                 </div>
             </div>
