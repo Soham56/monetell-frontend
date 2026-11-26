@@ -2,8 +2,9 @@ import * as React from "react";
 import {
     IconChartBar,
     IconDashboard,
+    IconFiles,
     IconInnerShadowTop,
-    IconSparkles2,
+    IconMessageAi,
 } from "@tabler/icons-react";
 
 import { NavMain } from "@/components/nav-main";
@@ -38,12 +39,12 @@ const data = {
         {
             title: "Chat",
             url: "/chat",
-            icon: IconSparkles2,
+            icon: IconMessageAi,
         },
         {
-            title: "Documents",
-            url: "/documents",
-            icon: IconChartBar,
+            title: "Files",
+            url: "/files",
+            icon: IconFiles,
         },
     ],
 };

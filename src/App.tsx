@@ -79,7 +79,7 @@ const router = createBrowserRouter([
                 element: <ChatPage />,
             },
             {
-                path: "documents",
+                path: "files",
                 element: <DocumentsPage />,
             },
             {
