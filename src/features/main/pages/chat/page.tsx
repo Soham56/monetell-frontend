@@ -2,6 +2,8 @@
 
 import {
     ArrowUpIcon,
+    Brain,
+    CircleCheck,
     GlobeIcon,
     ImageIcon,
     MicIcon,
@@ -38,9 +40,10 @@ import {
     Message,
     MessageContent,
     MessageFooter,
+    MessageHeader,
 } from "@/components/ui/message";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { streamResponse } from "./api/chat.api";
 import ReactMarkdown from "react-markdown";
 import { RiGeminiFill } from "react-icons/ri";
@@ -54,17 +57,72 @@ import {
 } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { MessageAvatar } from "@/components/ui/message";
-import { Marker, MarkerContent, MarkerIcon } from "@/components/ui/marker";
 import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+    Trace,
+    TraceCollapsible,
+    TraceCollapsibleContent,
+    TraceCollapsibleTrigger,
+    TraceIcon,
+    TraceLine,
+    TraceTitle,
+} from "@/components/ui/trace";
+import {
+    SpendingAnalyticsCard,
+} from "./components/spending-analytics-card";
+import {
+    isSpendingAnalyticsResponse,
+    type SpendingAnalyticsToolData,
+} from "./components/spending-analytics";
 
 type ChatObject = {
     role: "user" | "ai";
     id: string;
     parts: Array<string>;
     error?: string;
+    selectedMerchantId?: string;
+    merchantSelection?: {
+        threadId?: string;
+        merchantQuery: string;
+        options: Array<{ id: string; name: string }>;
+    };
+    toolData?: Array<SpendingAnalyticsToolData>;
 };
+
+type ChatStreamEvent = {
+    event: string;
+    data?: Record<string, unknown>;
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === "object" && value !== null;
+}
+
+function isChatStreamEvent(value: unknown): value is ChatStreamEvent {
+    return (
+        isRecord(value) &&
+        typeof value.event === "string" &&
+        (!("data" in value) ||
+            isRecord(value.data))
+    );
+}
+
+function isMerchantOption(
+    value: unknown,
+): value is { id: string; name: string } {
+    return (
+        typeof value === "object" &&
+        value !== null &&
+        "id" in value &&
+        typeof value.id === "string" &&
+        "name" in value &&
+        typeof value.name === "string"
+    );
+}
 
 function transformMessages(messages: Array<ChatObject>) {
     return messages.map((message) => {
@@ -75,40 +133,141 @@ function transformMessages(messages: Array<ChatObject>) {
     });
 }
 
+function parseEventFrame(frame: string): ChatStreamEvent | null {
+    const trimmedFrame = frame.trim();
+    if (!trimmedFrame) return null;
+
+    if (trimmedFrame.startsWith("{")) {
+        const event: unknown = JSON.parse(trimmedFrame);
+        return isChatStreamEvent(event) ? event : null;
+    }
+
+    const lines = trimmedFrame.split(/\r?\n/);
+    const event = lines
+        .find((line) => line.startsWith("event:"))
+        ?.slice("event:".length)
+        .trim();
+    const data = lines
+        .filter((line) => line.startsWith("data:"))
+        .map((line) => line.slice("data:".length).trim())
+        .join("\n");
+
+    if (!data) return null;
+    const parsedData: unknown = JSON.parse(data);
+    if (!isRecord(parsedData)) return null;
+    const eventData =
+        "data" in parsedData && isRecord(parsedData.data)
+            ? parsedData.data
+            : parsedData;
+    const eventName =
+        event || ("event" in parsedData && typeof parsedData.event === "string"
+            ? parsedData.event
+            : undefined);
+    if (!eventName) return null;
+    return {
+        event: eventName,
+        data: eventData,
+    };
+}
+
+async function readChatStream(
+    response: Response,
+    onEvent: (event: ChatStreamEvent) => void,
+) {
+    if (!response.body) {
+        throw new Error("Response body is not readable");
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+
+    const processFrames = (final = false) => {
+        const frames = buffer.split(/\r?\n\r?\n/);
+        buffer = final ? "" : (frames.pop() ?? "");
+        for (const frame of final ? frames.concat(buffer) : frames) {
+            const event = parseEventFrame(frame);
+            if (event) onEvent(event);
+        }
+    };
+
+    while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        processFrames();
+    }
+
+    buffer += decoder.decode();
+    processFrames(true);
+}
+
 export default function MessageScrollerDemo() {
     const [userInput, setUserInput] = useState<string>("");
-    const [statusMessage, setStatusMessage] = useState<string>("");
+    const [statusMessage, setStatusMessage] = useState<string>("Thinking...");
+    const [thoughts, setThoughts] = useState<Array<string>>([]);
     const [messages, setMessages] = useState<Array<ChatObject>>([]);
     const [isBusy, setIsBusy] = useState(false);
+    const threadIdRef = useRef<string | undefined>(undefined);
+    const awaitingMerchantSelection =
+        messages[messages.length - 1]?.merchantSelection !== undefined;
 
-    async function sendMessage(userQuery: string, messages: Array<ChatObject>) {
+    function updateStatus(event: ChatStreamEvent) {
+        if (event.event === "tools") {
+            const phase = event.data?.phase;
+            const name = event.data?.name;
+            const toolName = typeof name === "string" ? name : "tool";
+
+            if (phase === "on_tool_start" || phase === "tool-started") {
+                const thought = `Running ${toolName}...`;
+                setStatusMessage(thought);
+                setThoughts((currentThoughts) => [...currentThoughts, thought]);
+            } else if (
+                phase === "on_tool_end" ||
+                phase === "tool-finished"
+            ) {
+                setThoughts((currentThoughts) => [
+                    ...currentThoughts,
+                    `Finished ${toolName}.`,
+                ]);
+                setStatusMessage("Analyzing results...");
+            }
+        }
+
+        if (event.event === "messages") {
+            setStatusMessage("Generating response...");
+        }
+    }
+
+    function updateAssistantMessage(
+        assistantId: string,
+        update: (message: ChatObject) => ChatObject,
+    ) {
+        setMessages((currentMessages) =>
+            currentMessages.map((message) =>
+                message.id === assistantId ? update(message) : message,
+            ),
+        );
+    }
+
+    async function runRequest(
+        request:
+            | {
+                  messages: Array<{ message: string; role: "user" | "ai" }>;
+              }
+            | { threadId: string; merchantMasterId: string },
+        assistantId: string,
+    ) {
+        let requestFailed = false;
+        let receivedMerchantSelection = false;
         try {
             setIsBusy(true);
-            setUserInput("");
             setStatusMessage("Thinking...");
-            setMessages([
-                ...messages,
-                {
-                    role: "user",
-                    id: String(Math.random() * 100),
-                    parts: [userQuery],
-                },
-                {
-                    role: "ai",
-                    id: String(Math.random() * 100),
-                    parts: [],
-                },
-            ]);
-            const response = await streamResponse(
-                transformMessages([
-                    ...messages,
-                    {
-                        role: "user",
-                        id: String(Math.random() * 100),
-                        parts: [userQuery],
-                    },
-                ]),
-            );
+            updateAssistantMessage(assistantId, (message) => ({
+                ...message,
+                error: undefined,
+            }));
+            const response = await streamResponse(request);
 
             if (!response.ok) {
                 const errorData = await response.json().catch(() => null);
@@ -120,98 +279,172 @@ export default function MessageScrollerDemo() {
                 throw new Error(errorMessage);
             }
 
-            if (!response.body) {
-                throw new Error("Response body is not readable");
-            }
-
-            const reader = response.body.getReader();
-            const decoder = new TextDecoder();
-            let buffer = "";
-            let aiMessages: Array<string> = [];
-
-            while (true) {
-                const { value, done } = await reader.read();
-
-                if (done) {
-                    break;
-                }
-
-                buffer += decoder.decode(value, {
-                    stream: true,
-                });
-
-                const events = buffer.split("\n\n");
-
-                buffer = events.pop() ?? "";
-
-                for (const event of events) {
-                    const jsonEvent = JSON.parse(event);
-                    console.log(jsonEvent);
-                    if (jsonEvent?.event === "messages") {
-                        aiMessages = [...aiMessages, jsonEvent?.data?.message];
-                        setMessages([
-                            ...messages,
-                            {
-                                role: "user",
-                                id: String(Math.random() * 100),
-                                parts: [userQuery],
-                            },
-                            {
-                                role: "ai",
-                                id: jsonEvent?.data?.id,
-
-                                parts: aiMessages,
-                            },
-                        ]);
-                    }
-                    if (jsonEvent?.event === "tools") {
-                        console.log("Hi I am in tool call", jsonEvent);
-                        if (jsonEvent?.data?.phase === "tool-finished")
-                            setStatusMessage("");
-                        else setStatusMessage(jsonEvent?.data?.name);
-                    }
-                    if (jsonEvent?.event === "error") {
-                        setMessages([
-                            ...messages,
-                            {
-                                role: "user",
-                                id: String(Math.random() * 100),
-                                parts: [userQuery],
-                            },
-                            {
-                                role: "ai",
-                                id:
-                                    jsonEvent?.data?.id ||
-                                    String(Math.random() * 100),
-                                parts: aiMessages,
-                                error: jsonEvent?.data?.message,
-                            },
-                        ]);
+            await readChatStream(response, (event) => {
+                console.debug("[chat] stream event received", event.event);
+                updateStatus(event);
+                if (event.event === "conversation") {
+                    if (typeof event.data?.threadId === "string") {
+                        threadIdRef.current = event.data.threadId;
                     }
                 }
-                console.log(aiMessages);
-            }
+                if (
+                    event.event === "messages" &&
+                    typeof event.data?.message === "string"
+                ) {
+                    const content = event.data.message;
+                    updateAssistantMessage(assistantId, (message) => ({
+                        ...message,
+                        parts: [...message.parts, content],
+                    }));
+                }
+                if (
+                    event.event === "merchant_selection" &&
+                    typeof event.data?.merchantQuery === "string" &&
+                    Array.isArray(event.data.options)
+                ) {
+                    const merchantQuery = event.data.merchantQuery;
+                    const options = event.data.options.filter(isMerchantOption);
+                    if (options.length) {
+                        receivedMerchantSelection = true;
+                        updateAssistantMessage(assistantId, (message) => ({
+                            ...message,
+                            merchantSelection: {
+                                threadId:
+                                    typeof event.data?.threadId === "string"
+                                        ? event.data.threadId
+                                        : threadIdRef.current,
+                                merchantQuery,
+                                options,
+                            },
+                            selectedMerchantId: undefined,
+                        }));
+                    }
+                }
+                if (event.event === "tool_data") {
+                    const toolName = event.data?.name;
+                    const payload = event.data?.data;
+                    const validPayload =
+                        isSpendingAnalyticsResponse(payload);
+                    const payloadRecord = isRecord(payload) ? payload : null;
+                    const bucketCount =
+                        payloadRecord &&
+                        Array.isArray(payloadRecord.timeBuckets)
+                            ? payloadRecord.timeBuckets.length
+                            : undefined;
+                    const diagnostic = {
+                        toolName:
+                            typeof toolName === "string" ? toolName : undefined,
+                        payloadType: typeof payload,
+                        payloadKeys: payloadRecord
+                            ? Object.keys(payloadRecord)
+                            : undefined,
+                        responseType: payloadRecord?.type,
+                        chartType: payloadRecord?.chartType,
+                        groupingInterval: payloadRecord?.groupingInterval,
+                        bucketCount,
+                        validSpendingAnalyticsResponse: validPayload,
+                    };
+
+                    console.info(
+                        "[chat] tool_data received",
+                        diagnostic,
+                    );
+
+                    if (
+                        typeof toolName === "string" &&
+                        validPayload
+                    ) {
+                        const toolData: SpendingAnalyticsToolData = {
+                            name: toolName,
+                            data: payload,
+                        };
+                        updateAssistantMessage(assistantId, (message) => ({
+                            ...message,
+                            toolData: [...(message.toolData ?? []), toolData],
+                        }));
+                    } else {
+                        console.warn(
+                            "[chat] tool_data was not rendered; unexpected tool name or response shape",
+                            diagnostic,
+                        );
+                    }
+                }
+                if (event.event === "error") {
+                    requestFailed = true;
+                    updateAssistantMessage(assistantId, (message) => ({
+                        ...message,
+                        error:
+                            typeof event.data?.message === "string"
+                                ? event.data.message
+                                : "Something went wrong. Please try again.",
+                    }));
+                }
+                if (
+                    event.event === "done" &&
+                    !requestFailed &&
+                    !receivedMerchantSelection
+                ) {
+                    updateAssistantMessage(assistantId, (message) => ({
+                        ...message,
+                        merchantSelection: undefined,
+                    }));
+                }
+            });
         } catch (error) {
+            requestFailed = true;
             console.error(error);
-            console.error((error as Error).message);
-            setMessages([
-                ...messages,
-                {
-                    role: "user",
-                    id: String(Math.random() * 100),
-                    parts: [userQuery],
-                },
-                {
-                    role: "ai",
-                    id: String(Math.random() * 100),
-                    parts: [],
-                    error: (error as Error)?.message,
-                },
-            ]);
+            updateAssistantMessage(assistantId, (message) => ({
+                ...message,
+                error: (error as Error)?.message,
+            }));
         } finally {
             setIsBusy(false);
-            setStatusMessage("");
+            setStatusMessage("Thoughts");
         }
+    }
+
+    async function sendMessage(
+        userQuery: string,
+        previousMessages: Array<ChatObject>,
+    ) {
+        setUserInput("");
+        setThoughts([]);
+        const userMessage: ChatObject = {
+            role: "user",
+            id: crypto.randomUUID(),
+            parts: [userQuery],
+        };
+        const assistantMessage: ChatObject = {
+            role: "ai",
+            id: crypto.randomUUID(),
+            parts: [],
+        };
+        setMessages([...previousMessages, userMessage, assistantMessage]);
+
+        await runRequest(
+            {
+                messages: transformMessages([...previousMessages, userMessage]),
+            },
+            assistantMessage.id,
+        );
+    }
+
+    async function selectMerchant(
+        assistantMessage: ChatObject,
+        merchantMasterId: string,
+    ) {
+        const selection = assistantMessage.merchantSelection;
+        const threadId = selection?.threadId || threadIdRef.current;
+        if (!selection || !threadId || isBusy) return;
+
+        setThoughts([]);
+        await runRequest(
+            {
+                threadId,
+                merchantMasterId,
+            },
+            assistantMessage.id,
+        );
     }
 
     async function retryMessage() {
@@ -290,46 +523,217 @@ export default function MessageScrollerDemo() {
                                                                 index ===
                                                                     messages.length -
                                                                         1 &&
-                                                                statusMessage && (
-                                                                    <Message>
-                                                                        <MessageAvatar />
-                                                                        <Marker role="status">
-                                                                            <MarkerIcon>
-                                                                                <Spinner />
-                                                                            </MarkerIcon>
-                                                                            <MarkerContent className="shimmer">
-                                                                                {
-                                                                                    statusMessage
-                                                                                }
-                                                                            </MarkerContent>
-                                                                        </Marker>
-                                                                    </Message>
+                                                                (!message.merchantSelection ||
+                                                                    (isBusy &&
+                                                                        Boolean(
+                                                                            message.selectedMerchantId,
+                                                                        ))) && (
+                                                                    <MessageHeader>
+                                                                        <Trace>
+                                                                            <TraceCollapsible>
+                                                                                <TraceCollapsibleTrigger>
+                                                                                    <TraceLine
+                                                                                        status={
+                                                                                            isBusy
+                                                                                                ? "running"
+                                                                                                : undefined
+                                                                                        }
+                                                                                    >
+                                                                                        <TraceIcon>
+                                                                                            {isBusy ? (
+                                                                                                <Spinner />
+                                                                                            ) : (
+                                                                                                <Brain />
+                                                                                            )}
+                                                                                        </TraceIcon>
+                                                                                        <TraceTitle>
+                                                                                            {
+                                                                                                statusMessage
+                                                                                            }
+                                                                                        </TraceTitle>
+                                                                                    </TraceLine>
+                                                                                </TraceCollapsibleTrigger>
+                                                                                <TraceCollapsibleContent>
+                                                                                    {thoughts.map(
+                                                                                        (
+                                                                                            thought: string,
+                                                                                        index: number,
+                                                                                        ) => (
+                                                                                            <TraceLine key={`${thought}-${index}`}>
+                                                                                                <TraceIcon>
+                                                                                                    <CircleCheck />
+                                                                                                </TraceIcon>
+                                                                                                <TraceTitle>
+                                                                                                    {thought}
+                                                                                                </TraceTitle>
+                                                                                            </TraceLine>
+                                                                                        ),
+                                                                                    )}
+                                                                                </TraceCollapsibleContent>
+                                                                            </TraceCollapsible>
+                                                                        </Trace>
+                                                                    </MessageHeader>
                                                                 )}
-                                                            <Bubble
-                                                                variant={
-                                                                    message.role ===
-                                                                    "ai"
-                                                                        ? "muted"
-                                                                        : "default"
-                                                                }
-                                                            >
-                                                                <BubbleContent>
-                                                                    <ReactMarkdown>
-                                                                        {message.parts.reduce(
-                                                                            (
-                                                                                completeMessage: string,
-                                                                                message,
-                                                                            ) => {
-                                                                                return (
+                                                            {message.parts.some(
+                                                                (part) =>
+                                                                    part.trim(),
+                                                            ) && (
+                                                                <Bubble
+                                                                    variant={
+                                                                        message.role ===
+                                                                        "ai"
+                                                                            ? "muted"
+                                                                            : "default"
+                                                                    }
+                                                                >
+                                                                    <BubbleContent>
+                                                                        <ReactMarkdown>
+                                                                            {message.parts.reduce(
+                                                                                (
+                                                                                    completeMessage: string,
+                                                                                    part,
+                                                                                ) =>
                                                                                     completeMessage +
-                                                                                    message
-                                                                                );
-                                                                            },
-                                                                            "",
-                                                                        )}
-                                                                    </ReactMarkdown>
-                                                                </BubbleContent>
-                                                            </Bubble>
+                                                                                    part,
+                                                                                "",
+                                                                            )}
+                                                                        </ReactMarkdown>
+                                                                    </BubbleContent>
+                                                                </Bubble>
+                                                            )}
+                                                            {message.toolData?.map(
+                                                                (
+                                                                    toolData,
+                                                                    toolDataIndex,
+                                                                ) => (
+                                                                    <SpendingAnalyticsCard
+                                                                        key={`${toolData.name}-${toolDataIndex}`}
+                                                                        response={
+                                                                            toolData.data
+                                                                        }
+                                                                    />
+                                                                ),
+                                                            )}
+                                                            {message.merchantSelection &&
+                                                                !(
+                                                                    isBusy &&
+                                                                    message.selectedMerchantId
+                                                                ) && (
+                                                                <Card className="w-full max-w-md gap-0 overflow-hidden py-0">
+                                                                    <CardHeader className="px-4 pt-4 pb-0">
+                                                                        <CardTitle className="text-sm">
+                                                                            Confirm
+                                                                            the
+                                                                            merchant
+                                                                        </CardTitle>
+                                                                        <CardDescription>
+                                                                            Choose
+                                                                            the
+                                                                            best
+                                                                            match
+                                                                            for
+                                                                            &quot;
+                                                                            {
+                                                                                message
+                                                                                    .merchantSelection
+                                                                                    .merchantQuery
+                                                                            }
+                                                                            &quot;.
+                                                                        </CardDescription>
+                                                                    </CardHeader>
+                                                                    <CardContent className="px-4 pt-4">
+                                                                        <RadioGroup
+                                                                            aria-label="Choose a merchant"
+                                                                            value={
+                                                                                message.selectedMerchantId ??
+                                                                                ""
+                                                                            }
+                                                                            onValueChange={(
+                                                                                selectedMerchantId,
+                                                                            ) =>
+                                                                                updateAssistantMessage(
+                                                                                    message.id,
+                                                                                    (
+                                                                                        currentMessage,
+                                                                                    ) => ({
+                                                                                        ...currentMessage,
+                                                                                        selectedMerchantId,
+                                                                                    }),
+                                                                                )
+                                                                            }
+                                                                            disabled={
+                                                                                isBusy
+                                                                            }
+                                                                            className="gap-2"
+                                                                        >
+                                                                            {message.merchantSelection.options.map(
+                                                                                (
+                                                                                    option,
+                                                                                    optionIndex,
+                                                                                ) => {
+                                                                                    const optionId = `merchant-${message.id}-${optionIndex}`;
+                                                                                    const isSelected =
+                                                                                        message.selectedMerchantId ===
+                                                                                        option.id;
+
+                                                                                    return (
+                                                                                        <Label
+                                                                                            key={
+                                                                                                option.id
+                                                                                            }
+                                                                                            htmlFor={
+                                                                                                optionId
+                                                                                            }
+                                                                                            className={`flex cursor-pointer items-center gap-3 rounded-md border p-3 transition-colors hover:bg-accent ${
+                                                                                                isSelected
+                                                                                                    ? "border-primary bg-accent/50"
+                                                                                                    : "border-border"
+                                                                                            }`}
+                                                                                        >
+                                                                                            <RadioGroupItem
+                                                                                                id={
+                                                                                                    optionId
+                                                                                                }
+                                                                                                value={
+                                                                                                    option.id
+                                                                                                }
+                                                                                            />
+                                                                                            <span className="text-sm font-medium">
+                                                                                                {
+                                                                                                    option.name
+                                                                                                }
+                                                                                            </span>
+                                                                                        </Label>
+                                                                                    );
+                                                                                },
+                                                                            )}
+                                                                        </RadioGroup>
+                                                                    </CardContent>
+                                                                    <CardFooter className="justify-end px-4 pt-4 pb-4">
+                                                                        <Button
+                                                                            type="button"
+                                                                            size="sm"
+                                                                            disabled={
+                                                                                isBusy ||
+                                                                                !message.selectedMerchantId
+                                                                            }
+                                                                            onClick={() => {
+                                                                                if (
+                                                                                    message.selectedMerchantId
+                                                                                ) {
+                                                                                    selectMerchant(
+                                                                                        message,
+                                                                                        message.selectedMerchantId,
+                                                                                    );
+                                                                                }
+                                                                            }}
+                                                                        >
+                                                                            Confirm
+                                                                            selection
+                                                                        </Button>
+                                                                    </CardFooter>
+                                                                </Card>
+                                                            )}
                                                             {message.error && (
                                                                 <MessageFooter className="gap-2">
                                                                     <span className="font-normal text-destructive">
@@ -337,17 +741,19 @@ export default function MessageScrollerDemo() {
                                                                             message.error
                                                                         }
                                                                     </span>
-                                                                    <Button
-                                                                        variant="ghost"
-                                                                        size="icon-sm"
-                                                                        title="Retry"
-                                                                        aria-label="Retry"
-                                                                        onClick={
-                                                                            retryMessage
-                                                                        }
-                                                                    >
-                                                                        <RefreshCcwIcon />
-                                                                    </Button>
+                                                                    {!message.merchantSelection && (
+                                                                        <Button
+                                                                            variant="ghost"
+                                                                            size="icon-sm"
+                                                                            title="Retry"
+                                                                            aria-label="Retry"
+                                                                            onClick={
+                                                                                retryMessage
+                                                                            }
+                                                                        >
+                                                                            <RefreshCcwIcon />
+                                                                        </Button>
+                                                                    )}
                                                                 </MessageFooter>
                                                             )}
                                                         </MessageContent>
@@ -369,7 +775,11 @@ export default function MessageScrollerDemo() {
                         <form
                             onSubmit={(e) => {
                                 e.preventDefault();
-                                if (isBusy || !userInput) {
+                                if (
+                                    isBusy ||
+                                    awaitingMerchantSelection ||
+                                    !userInput
+                                ) {
                                     return;
                                 }
                                 console.log(userInput);
@@ -441,7 +851,9 @@ export default function MessageScrollerDemo() {
                                             variant="default"
                                             size="icon-sm"
                                             disabled={
-                                                isBusy || !userInput.trim()
+                                                isBusy ||
+                                                awaitingMerchantSelection ||
+                                                !userInput.trim()
                                             }
                                             className="rounded-full bg-blue-600 text-white hover:bg-blue-500 disabled:bg-blue-600/40"
                                         >
