@@ -292,9 +292,9 @@ function LandingPageDesign() {
                     <Link className="landing-pill landing-pill-dark" to="/auth">
                         Sign Up
                     </Link>
-                    <a className="landing-pill landing-pill-outline" href="#features">
+                    <Link className="landing-pill landing-pill-outline" to="/app">
                         Get Started
-                    </a>
+                    </Link>
                 </div>
                 <ReviewProof />
 
