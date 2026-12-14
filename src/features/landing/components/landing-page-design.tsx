@@ -13,6 +13,7 @@ import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import demoVideo from "@/assets/monetell-demo.mp4";
+import { ModeToggle } from "@/components/mode-toggle";
 
 import "./landing-page-design.css";
 
@@ -268,6 +269,7 @@ function LandingPageDesign() {
                         <a href="#how-it-works">How it works</a>
                     </nav>
                     <div className="landing-header-actions">
+                        <ModeToggle />
                         <Link className="landing-login" to="/auth">
                             Log in
                         </Link>

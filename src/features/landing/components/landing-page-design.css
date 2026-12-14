@@ -966,9 +966,13 @@
     border-radius: 999px;
     background: var(--landing-accent);
     color: #244435;
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 650;
     transition: transform 160ms ease;
+}
+
+.landing-page .footer-cta-button {
+    color: #244435;
 }
 
 .footer-bottom {
@@ -1007,6 +1011,171 @@
     justify-self: end;
     color: #c4d2c7;
     font-size: 7px;
+}
+
+.dark .landing-page {
+    --landing-bg: #101b17;
+    --landing-ink: #e9f0e5;
+    --landing-muted: #b1c2b5;
+    --landing-line: #304139;
+    background: var(--landing-bg);
+    color: var(--landing-ink);
+}
+
+.dark .landing-nav,
+.dark .landing-page .landing-hero-copy,
+.dark .landing-page .landing-rating,
+.dark .landing-page .showcase-caption,
+.dark .landing-page .feature-card p,
+.dark .landing-page .privacy-note {
+    color: var(--landing-muted);
+}
+
+.dark .landing-nav a:hover,
+.dark .landing-login:hover,
+.dark .footer-links a:hover {
+    color: var(--landing-accent);
+}
+
+.dark .landing-announcement {
+    border-color: #35483c;
+    background: #24362e;
+    color: #dce8d3;
+}
+
+.dark .landing-announcement svg,
+.dark .landing-stars,
+.dark .landing-stars strong {
+    color: var(--landing-accent);
+}
+
+.dark .landing-hero h1,
+.dark .landing-section-heading h2 {
+    color: var(--landing-ink);
+}
+
+.dark .landing-pill-outline {
+    border-color: #405147;
+    color: var(--landing-ink);
+}
+
+.dark .landing-pill-outline:hover {
+    border-color: #8ca978;
+    background: #24362e;
+}
+
+.dark .landing-page .landing-pill-dark {
+    background: var(--landing-accent);
+    color: #1d4036 !important;
+}
+
+.dark .landing-page .landing-pill-dark:hover {
+    background: #c5e567;
+}
+
+.dark .landing-avatars span:not(:nth-child(5)) {
+    background: #304337;
+    color: #e9f0e5;
+}
+
+.dark .feature-card {
+    background: #172720;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
+}
+
+.dark .feature-visual,
+.dark .agent-chat {
+    border-color: #304139;
+    background: #13211a;
+}
+
+.dark .feature-eyebrow {
+    color: #a7b9a5;
+}
+
+.dark .feature-card h3,
+.dark .merchant-visual-heading,
+.dark .merchant-copy strong,
+.dark .merchant-amount,
+.dark .insights-heading,
+.dark .agent-chat-header,
+.dark .statement-file strong {
+    color: #e2ebe0;
+}
+
+.dark .statement-file-icon,
+.dark .merchant-green,
+.dark .merchant-orange,
+.dark .merchant-blue,
+.dark .agent-chat-avatar {
+    background: #304337;
+}
+
+.dark .statement-file-icon,
+.dark .statement-check,
+.dark .statement-upload strong,
+.dark .insights-heading strong,
+.dark .agent-chat-avatar {
+    color: #c9e58a;
+}
+
+.dark .statement-upload,
+.dark .agent-message-user {
+    background: #24362e;
+    color: #c3d0c4;
+}
+
+.dark .statement-progress,
+.dark .merchant-visual-heading,
+.dark .merchant-row,
+.dark .insights-chart {
+    border-color: #304139;
+}
+
+.dark .statement-progress {
+    background: #35483c;
+}
+
+.dark .statement-progress i,
+.dark .insight-bar-highlight {
+    background: #a5c963;
+}
+
+.dark .statement-button,
+.dark .agent-input > span:last-child {
+    background: #d7ed79;
+    color: #1d4036;
+}
+
+.dark .merchant-copy small,
+.dark .statement-file small,
+.dark .agent-chat-header small,
+.dark .insights-labels,
+.dark .agent-input {
+    color: #aab9ad;
+}
+
+.dark .insight-bar {
+    background: #496d53;
+}
+
+.dark .agent-message {
+    color: #c3d0c4;
+}
+
+.dark .agent-message-assistant,
+.dark .agent-input {
+    border-color: #304139;
+    background: #1d3026;
+}
+
+.dark .agent-suggestions span {
+    border-color: #405147;
+    color: #c3d0c4;
+}
+
+.dark .agent-input {
+    border: 1px solid #304139;
 }
 
 @media (min-width: 1500px) {
