@@ -1,73 +1,96 @@
-# React + TypeScript + Vite
+# Monetell — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+<p align="center">
+  <strong>Talk to Your Money. Understand Every Rupee.</strong>
+</p>
 
-Currently, two official plugins are available:
+<p align="center">
+  The frontend application of Monetell — an AI-powered personal finance platform that helps users track expenses, explore financial insights, and understand their money.
+</p>
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+<p align="center">
+  <a href="https://monetell.monetell.workers.dev/">
+    <img src="https://img.shields.io/badge/🚀_Live_Demo-Visit_Monetell-16A34A?style=for-the-badge" />
+  </a>
+  <a href="https://github.com/Soham56/monetell-backend">
+    <img src="https://img.shields.io/badge/Backend-Repository-181717?style=for-the-badge&logo=github" />
+  </a>
+</p>
 
-## React Compiler
+---
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## ✨ Features
 
-## Expanding the ESLint configuration
+- **Financial Dashboard** — Visualize spending patterns, summaries, and trends.
+- **Transaction Management** — Explore and filter bank transactions.
+- **AI Financial Assistant** — Ask questions about expenses using natural language.
+- **Bank Statement Upload** — Upload PDF statements for automatic processing.
+- **Responsive Interface** — Access Monetell across desktop and mobile devices.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## 🛠️ Tech Stack
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+| Category | Technologies |
+|---|---|
+| Framework | React, Vite |
+| Language | TypeScript |
+| Styling | Tailwind CSS |
+| UI Components | shadcn/ui |
+| API Integration | Axios |
+| Authentication | Supabase Auth |
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## 🚀 Getting Started
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Prerequisites
+
+- Node.js
+- npm
+- Git
+
+### Backend Dependency
+
+The frontend depends on the Monetell backend for API requests, authentication-related operations, financial data, and AI assistant functionality.
+
+**Before starting the frontend locally, make sure the backend is running.**
+
+1. Clone and configure the [Monetell Backend](https://github.com/Soham56/monetell-backend).
+2. Follow its README to install dependencies and configure environment variables.
+3. Start the backend development server.
+4. Configure the frontend API base URL to point to your local backend.
+
+### Frontend Installation
+
+```bash
+# Clone the repository
+git clone https://github.com/Soham56/monetell-frontend.git
+
+# Navigate to the project
+cd monetell-frontend
+
+# Install dependencies
+npm install
+
+# Start the development server
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+The application will be available at the local URL displayed by Vite, typically `http://localhost:5173`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+### Environment Configuration
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+Configure the required environment variables using the project's `.env.example` file, if available.
+
+Ensure the frontend API base URL points to the running backend instance.
+
+## 🔗 Related Repositories
+
+| Component | Repository |
+|---|---|
+| Backend | [monetell-backend](https://github.com/Soham56/monetell-backend) |
+| Processing Engine | [monetell-python](https://github.com/Soham56/monetell-python) |
+| Database Migrations | [monetell-database-migration](https://github.com/Soham56/monetell-database-migration) |
+
+---
+
+<p align="center">
+  <strong>Monetell — Talk to Your Money. Understand Every Rupee.</strong>
+</p>
